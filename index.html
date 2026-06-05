@@ -1,0 +1,372 @@
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+.stage{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:40px 16px;
+  background:linear-gradient(145deg,#1a0510 0%,#2c0a18 40%,#180410 100%);
+  position:relative;overflow:hidden
+}
+
+/* glow */
+.glow-bg{position:absolute;width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(139,26,58,.28) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;pointer-events:none}
+
+/* petals */
+.petals{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.petal{position:absolute;border-radius:50% 50% 40% 60%;animation:pf linear infinite}
+@keyframes pf{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:0}
+  8%{opacity:.55}90%{opacity:.35}
+  100%{transform:translateY(110vh) rotate(400deg);opacity:0}
+}
+
+/* ── ENVELOPE ── */
+.env-wrap{
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  width:100%;max-width:560px
+}
+
+.envelope{
+  position:relative;
+  width:100%;
+  background:#fff0f3;
+  border:1.5px solid #8b1a3a;
+  cursor:pointer;user-select:none;overflow:visible;
+  min-height:280px;
+  box-shadow:0 20px 50px rgba(80,10,30,.55),0 4px 12px rgba(80,10,30,.3)
+}
+
+.env-back{position:absolute;inset:0;background:#fce8ed;border:1.5px solid #8b1a3a}
+
+.env-flap{
+  position:absolute;top:0;left:0;right:0;height:0;
+  border-left:280px solid transparent;
+  border-right:280px solid transparent;
+  border-top:180px solid #6b0f28;
+  transform-origin:top center;
+  transition:transform .75s cubic-bezier(.4,0,.2,1);
+  z-index:20
+}
+.env-flap.open{transform:rotateX(180deg)}
+.env-flap-inner{
+  position:absolute;top:0;left:0;right:0;height:0;
+  border-left:280px solid transparent;
+  border-right:280px solid transparent;
+  border-top:178px solid #8b1a3a;
+  z-index:19;transition:opacity .4s
+}
+
+/* side triangles & bottom via SVG */
+.env-svg{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+
+.env-body{
+  position:relative;z-index:5;
+  padding:26px 32px 22px;
+  display:flex;flex-direction:column;align-items:center;
+  gap:10px;min-height:280px;justify-content:flex-end
+}
+
+/* wax seal */
+.seal{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:76px;height:76px;border-radius:50%;
+  background:radial-gradient(circle at 38% 35%,#e04070,#8b1a3a 52%,#4a0c1e);
+  border:2.5px solid #f0a8bc;
+  display:flex;align-items:center;justify-content:center;
+  z-index:25;
+  box-shadow:0 4px 16px rgba(80,10,30,.5);
+  transition:transform .45s cubic-bezier(.4,0,.2,1), opacity .45s;
+  animation:sealPulse 2.5s ease-in-out infinite
+}
+.seal.hidden{opacity:0;transform:translate(-50%,-50%) scale(.5);animation:none}
+@keyframes sealPulse{
+  0%,100%{box-shadow:0 4px 16px rgba(80,10,30,.5),0 0 0 0 rgba(168,34,71,.35)}
+  50%{box-shadow:0 4px 16px rgba(80,10,30,.5),0 0 0 10px rgba(168,34,71,0)}
+}
+.seal svg{width:46px;height:46px}
+
+.env-stamps{position:absolute;top:16px;right:18px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;z-index:15}
+.stamp{
+  width:46px;height:54px;
+  border:1.5px solid #8b1a3a;background:#fdf3f5;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;font-size:7px;letter-spacing:1px;color:#8b1a3a;text-align:center;
+  position:relative
+}
+.stamp::before{content:'';position:absolute;inset:4px;border:1px dashed rgba(139,26,58,.4)}
+.stamp-val{font-size:16px;font-weight:700;color:#6b0f28;line-height:1}
+
+.env-address{text-align:center;font-family:'Cormorant Garamond',serif}
+.addr-to{font-size:11px;letter-spacing:3px;color:#c87090;text-transform:uppercase;margin-bottom:5px}
+.addr-name{font-family:'Cinzel',serif;font-size:20px;color:#fce8ed;letter-spacing:1.5px}
+.addr-sub{font-size:13px;color:#c87090;font-style:italic;margin-top:3px}
+
+.open-btn{
+  margin-top:22px;
+  padding:13px 40px;
+  background:#8b1a3a;color:#fdf0f3;border:none;cursor:pointer;
+  font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;
+  transition:background .2s,transform .15s;position:relative;z-index:30;
+  box-shadow:0 4px 16px rgba(80,10,30,.4)
+}
+.open-btn:hover{background:#6b0f28;transform:translateY(-2px)}
+.open-btn:active{transform:scale(.97)}
+
+/* ── INVITATION CARD ── */
+.card-outer{
+  width:100%;max-width:680px;margin-top:0;
+  opacity:0;transform:translateY(40px) scale(.97);
+  transition:opacity .85s ease, transform .85s cubic-bezier(.2,.9,.4,1.1);
+  pointer-events:none;display:none
+}
+.card-outer.visible{opacity:1;transform:none;pointer-events:all}
+
+.invitation{
+  background:#ffffff;border:1.5px solid #8b1a3a;position:relative;
+  box-shadow:0 4px 30px rgba(139,26,58,.12),0 0 0 5px rgba(139,26,58,.05),0 0 0 10px rgba(139,26,58,.025)
+}
+
+.hband{
+  background:#8b1a3a;padding:22px 40px 20px;text-align:center;position:relative;overflow:hidden
+}
+.hband::before{content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0,rgba(255,255,255,.04) 1px,transparent 1px,transparent 9px)}
+.hband::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,rgba(255,200,210,.5),rgba(220,140,160,.7),rgba(255,200,210,.5),transparent)}
+.hband-univ{font-family:'Cinzel',serif;font-size:9px;letter-spacing:4px;color:rgba(255,235,240,.7);text-transform:uppercase}
+.hband-invite{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:rgba(255,225,232,.92);letter-spacing:2px;margin-top:5px}
+
+.ibody{padding:36px 44px 40px;display:flex;flex-direction:column;align-items:center}
+
+.divrow{width:100%;display:flex;align-items:center;gap:10px;margin:14px 0}
+.dline{flex:1;height:.5px;background:linear-gradient(90deg,transparent,#a82247 20%,#c87090 50%,#a82247 80%,transparent)}
+.dgem{width:9px;height:9px;background:#8b1a3a;transform:rotate(45deg);flex-shrink:0}
+.dgem-s{width:5px;height:5px;background:#c87090;transform:rotate(45deg);flex-shrink:0;opacity:.7}
+
+.ev-lbl{font-family:'Cinzel',serif;font-size:10px;letter-spacing:5px;color:#8b1a3a;text-transform:uppercase;text-align:center;margin-top:4px}
+.ev-big{font-family:'Cinzel',serif;font-size:28px;font-weight:700;letter-spacing:4px;color:#5a0c22;text-align:center;margin-top:5px}
+
+.pres-by{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;letter-spacing:2px;color:#a82247;margin-top:20px;text-align:center}
+.pres-name{font-family:'Cinzel',serif;font-size:36px;font-weight:700;color:#2c0a14;text-align:center;margin-top:5px;letter-spacing:1.5px}
+.pres-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px;color:#a82247;text-align:center;margin-top:3px}
+
+.subj{
+  width:100%;margin:22px 0 4px;
+  border:1px solid rgba(139,26,58,.22);border-left:3px solid #8b1a3a;
+  background:rgba(139,26,58,.03);padding:22px 26px;text-align:center;position:relative
+}
+.subj::before{content:'';position:absolute;top:0;right:0;width:36px;height:36px;border-top:1px solid rgba(139,26,58,.3);border-right:1px solid rgba(139,26,58,.3)}
+.subj::after{content:'';position:absolute;bottom:0;left:0;width:36px;height:36px;border-bottom:1px solid rgba(139,26,58,.3);border-left:1px solid rgba(139,26,58,.3)}
+.subj-lbl{font-family:'Cinzel',serif;font-size:9px;letter-spacing:5px;color:#a82247;text-transform:uppercase;margin-bottom:10px}
+.subj-txt{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;font-weight:600;color:#2c0a14;line-height:1.5}
+
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;margin-top:20px}
+.dbox{border:1px solid rgba(139,26,58,.18);background:#fdf8f9;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;transition:border-color .25s,box-shadow .25s}
+.dbox:hover{border-color:#a82247;box-shadow:0 4px 16px rgba(139,26,58,.1)}
+.dbox::before{content:'';position:absolute;top:7px;left:7px;width:12px;height:12px;border-top:1px solid rgba(139,26,58,.38);border-left:1px solid rgba(139,26,58,.38)}
+.dbox::after{content:'';position:absolute;bottom:7px;right:7px;width:12px;height:12px;border-bottom:1px solid rgba(139,26,58,.38);border-right:1px solid rgba(139,26,58,.38)}
+.dbox-icon{font-size:22px}
+.dbox-lbl{font-family:'Cinzel',serif;font-size:8px;letter-spacing:4px;color:#a82247;text-transform:uppercase}
+.dbox-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:#2c0a14;text-align:center}
+.dbox-sub{font-family:'Raleway',sans-serif;font-size:10px;color:#a07080;text-align:center;line-height:1.4}
+
+.iseal{
+  width:62px;height:62px;border-radius:50%;
+  background:radial-gradient(circle at 38% 38%,#e04070,#8b1a3a 52%,#4a0c1e);
+  border:2px solid #d4a0b0;
+  display:flex;align-items:center;justify-content:center;
+  margin:22px auto 0;box-shadow:0 2px 10px rgba(90,12,34,.22)
+}
+.iseal-txt{font-family:'Cinzel',serif;font-size:7px;letter-spacing:1.5px;color:rgba(255,230,238,.92);text-align:center;line-height:1.8}
+
+.ifoot{margin-top:22px;text-align:center;display:flex;flex-direction:column;gap:5px}
+.ifoot-main{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:#8b1a3a;letter-spacing:1.5px}
+.ifoot-sub{font-family:'Raleway',sans-serif;font-size:10px;color:#b07080;letter-spacing:.8px}
+
+.fband{background:#8b1a3a;padding:12px 30px;text-align:center;
+  font-family:'Cinzel',serif;font-size:8px;letter-spacing:4px;color:rgba(255,225,232,.6);text-transform:uppercase}
+
+.icorners{position:absolute;inset:0;pointer-events:none;z-index:5}
+.ico{position:absolute;width:56px;height:56px}
+.ico.tl{top:0;left:0}.ico.tr{top:0;right:0;transform:scaleX(-1)}
+.ico.bl{bottom:0;left:0;transform:scaleY(-1)}.ico.br{bottom:0;right:0;transform:scale(-1)}
+</style>
+
+<div class="stage">
+  <div class="glow-bg"></div>
+  <div class="petals" id="petals"></div>
+
+  <!-- ENVELOPE -->
+  <div class="env-wrap" id="envWrap">
+    <div class="envelope" id="envelope">
+      <div class="env-back"></div>
+
+      <svg class="env-svg" viewBox="0 0 560 280" preserveAspectRatio="none">
+        <polygon points="0,0 0,280 280,140" fill="#f5dde5" stroke="#8b1a3a" stroke-width="1"/>
+        <polygon points="560,0 560,280 280,140" fill="#f5dde5" stroke="#8b1a3a" stroke-width="1"/>
+        <polygon points="0,280 560,280 280,140" fill="#eeccd6" stroke="#8b1a3a" stroke-width="1"/>
+        <line x1="0" y1="0" x2="280" y2="140" stroke="rgba(139,26,58,.13)" stroke-width=".8"/>
+        <line x1="560" y1="0" x2="280" y2="140" stroke="rgba(139,26,58,.13)" stroke-width=".8"/>
+        <rect x="6" y="6" width="548" height="268" fill="none" stroke="rgba(139,26,58,.18)" stroke-width=".7" stroke-dasharray="5,5"/>
+      </svg>
+
+      <div class="env-flap" id="envFlap"></div>
+      <div class="env-flap-inner" id="envFlapInner"></div>
+
+      <div class="env-stamps">
+        <div class="stamp">
+          <div class="stamp-val">✦</div>
+          <div style="font-size:6px;margin-top:2px;color:#8b1a3a;letter-spacing:.5px">ISIM</div>
+          <div style="font-size:6px;color:#8b1a3a;letter-spacing:.5px">SFAX</div>
+        </div>
+        <div class="stamp" style="width:36px;height:36px;margin-top:2px">
+          <div style="font-size:9px;color:#6b0f28;font-weight:700">2026</div>
+        </div>
+      </div>
+
+      <div class="seal" id="waxSeal">
+        <svg viewBox="0 0 46 46" fill="none">
+          <circle cx="23" cy="23" r="20" stroke="rgba(255,210,225,.55)" stroke-width="1" fill="none"/>
+          <circle cx="23" cy="23" r="15" stroke="rgba(255,200,218,.38)" stroke-width=".8" fill="none"/>
+          <text x="23" y="18" font-family="serif" font-size="8" fill="rgba(255,232,240,.95)" text-anchor="middle" font-weight="600">ISIM</text>
+          <text x="23" y="27" font-family="serif" font-size="7" fill="rgba(255,215,228,.85)" text-anchor="middle">✦</text>
+          <text x="23" y="36" font-family="serif" font-size="7" fill="rgba(255,225,235,.85)" text-anchor="middle">SFAX</text>
+        </svg>
+      </div>
+
+      <div class="env-body">
+        <div class="env-address" style="position:relative;z-index:6;margin-bottom:8px">
+          <div class="addr-to">À l'attention de</div>
+          <div class="addr-name">Famille &amp; Amis</div>
+          <div class="addr-sub">Invitation Officielle · Soutenance PFE</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="open-btn" id="openBtn">Ouvrir l'invitation</button>
+  </div>
+
+  <!-- INVITATION CARD -->
+  <div class="card-outer" id="cardOuter">
+    <div class="invitation">
+      <div class="icorners">
+        <div class="ico tl"><svg viewBox="0 0 56 56" fill="none"><path d="M4 4L24 4L24 7L7 7L7 24L4 24Z" fill="rgba(139,26,58,.1)" stroke="#8b1a3a" stroke-width="1"/><line x1="4" y1="4" x2="14" y2="4" stroke="#a82247" stroke-width="1.5"/><line x1="4" y1="4" x2="4" y2="14" stroke="#a82247" stroke-width="1.5"/><circle cx="4" cy="4" r="3" fill="#8b1a3a"/><path d="M13 13L22 13M13 13L13 22" stroke="rgba(168,34,71,.3)" stroke-width=".6"/></svg></div>
+        <div class="ico tr"><svg viewBox="0 0 56 56" fill="none"><path d="M4 4L24 4L24 7L7 7L7 24L4 24Z" fill="rgba(139,26,58,.1)" stroke="#8b1a3a" stroke-width="1"/><line x1="4" y1="4" x2="14" y2="4" stroke="#a82247" stroke-width="1.5"/><line x1="4" y1="4" x2="4" y2="14" stroke="#a82247" stroke-width="1.5"/><circle cx="4" cy="4" r="3" fill="#8b1a3a"/></svg></div>
+        <div class="ico bl"><svg viewBox="0 0 56 56" fill="none"><path d="M4 4L24 4L24 7L7 7L7 24L4 24Z" fill="rgba(139,26,58,.1)" stroke="#8b1a3a" stroke-width="1"/><line x1="4" y1="4" x2="14" y2="4" stroke="#a82247" stroke-width="1.5"/><line x1="4" y1="4" x2="4" y2="14" stroke="#a82247" stroke-width="1.5"/><circle cx="4" cy="4" r="3" fill="#8b1a3a"/></svg></div>
+        <div class="ico br"><svg viewBox="0 0 56 56" fill="none"><path d="M4 4L24 4L24 7L7 7L7 24L4 24Z" fill="rgba(139,26,58,.1)" stroke="#8b1a3a" stroke-width="1"/><line x1="4" y1="4" x2="14" y2="4" stroke="#a82247" stroke-width="1.5"/><line x1="4" y1="4" x2="4" y2="14" stroke="#a82247" stroke-width="1.5"/><circle cx="4" cy="4" r="3" fill="#8b1a3a"/></svg></div>
+      </div>
+
+      <div class="hband">
+        <div class="hband-univ">Institut Supérieur d'Informatique et de Multimédia · ISIM Sfax</div>
+        <div class="hband-invite">✦ Vous êtes cordialement invité(e) à la ✦</div>
+      </div>
+
+      <div class="ibody">
+        <div class="divrow"><div class="dgem-s"></div><div class="dline"></div><div class="dgem"></div><div class="dline"></div><div class="dgem-s"></div></div>
+        <div class="ev-lbl">Soutenance de Projet de Fin d'Études</div>
+        <div class="ev-big">Ingénieur Informatique</div>
+        <div class="divrow"><div class="dgem-s"></div><div class="dline"></div><div class="dgem"></div><div class="dline"></div><div class="dgem-s"></div></div>
+
+        <div class="pres-by">Présentée par</div>
+        <div class="pres-name">Oumaima Heni</div>
+        <div class="pres-sub">Candidate au diplôme d'Ingénieur en Informatique</div>
+
+        <div class="subj">
+          <div class="subj-lbl">Sujet de soutenance</div>
+          <div class="subj-txt">« Conception &amp; Développement d'une Plateforme IA pour l'Optimisation des Processus »</div>
+        </div>
+
+        <div class="dgrid">
+          <div class="dbox">
+            <span class="dbox-icon">🗓️</span>
+            <div class="dbox-lbl">Date</div>
+            <div class="dbox-val">22 Juin 2026</div>
+            <div class="dbox-sub">à 14h00 précises</div>
+          </div>
+          <div class="dbox">
+            <span class="dbox-icon">📍</span>
+            <div class="dbox-lbl">Lieu</div>
+            <div class="dbox-val">ISIM Sfax</div>
+            <div class="dbox-sub">Amphithéâtre Nord<br>Inst. Sup. d'Informatique</div>
+          </div>
+        </div>
+
+        <div class="divrow" style="margin-top:24px"><div class="dgem-s"></div><div class="dline"></div><div class="dgem"></div><div class="dline"></div><div class="dgem-s"></div></div>
+
+        <div class="iseal"><div class="iseal-txt">✦<br>ISIM<br>SFAX</div></div>
+
+        <div class="ifoot">
+          <div class="ifoot-main">Votre présence nous honore — Salle ouverte 30 min avant</div>
+          <div class="ifoot-sub">Cérémonie suivie d'un cocktail en l'honneur des invités</div>
+        </div>
+      </div>
+      <div class="fband">2026 · Institut Supérieur d'Informatique et de Multimédia · Sfax, Tunisie</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const petalsEl = document.getElementById('petals');
+const petalColors = ['#a82247','#c87090','#e8b0c0','#d48090','#f0c8d4','#8b1a3a','#daa0b4'];
+function makePetal(){
+  const p = document.createElement('div'); p.className='petal';
+  const w = Math.random()*7+4, h = w*(Math.random()*1.4+1.1);
+  p.style.cssText=`width:${w}px;height:${h}px;left:${Math.random()*100}%;background:${petalColors[Math.floor(Math.random()*petalColors.length)]};animation-duration:${Math.random()*9+7}s;animation-delay:${Math.random()*-14}s;opacity:.55`;
+  petalsEl.appendChild(p);
+}
+for(let i=0;i<36;i++) makePetal();
+setInterval(makePetal,900);
+
+let opened=false;
+document.getElementById('openBtn').addEventListener('click',()=>{
+  if(opened) return; opened=true;
+  const openBtn=document.getElementById('openBtn');
+  const envFlap=document.getElementById('envFlap');
+  const envFlapInner=document.getElementById('envFlapInner');
+  const waxSeal=document.getElementById('waxSeal');
+  const envWrap=document.getElementById('envWrap');
+  const cardOuter=document.getElementById('cardOuter');
+
+  openBtn.style.transition='opacity .3s'; openBtn.style.opacity='0';
+  setTimeout(()=>openBtn.style.display='none',300);
+
+  waxSeal.classList.add('hidden');
+
+  setTimeout(()=>{
+    envFlap.classList.add('open');
+    envFlapInner.style.opacity='0';
+  },400);
+
+  setTimeout(()=>{
+    envWrap.style.transition='opacity .5s, transform .5s';
+    envWrap.style.opacity='0';
+    envWrap.style.transform='translateY(-20px) scale(.96)';
+  },1400);
+
+  setTimeout(()=>{
+    envWrap.style.display='none';
+    cardOuter.style.display='block';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>cardOuter.classList.add('visible')));
+  },1900);
+});
+
+const inv=document.querySelector('.invitation');
+if(inv){
+  inv.addEventListener('mousemove',e=>{
+    const r=inv.getBoundingClientRect();
+    const x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2;
+    inv.style.transform=`perspective(1400px) rotateX(${-y/60}deg) rotateY(${x/60}deg) scale(1.006)`;
+    inv.style.transition='transform .08s';
+  });
+  inv.addEventListener('mouseleave',()=>{
+    inv.style.transform='none';
+    inv.style.transition='transform .5s cubic-bezier(.2,.9,.4,1.1)';
+  });
+}
+</script>
